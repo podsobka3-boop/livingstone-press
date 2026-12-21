@@ -1,0 +1,39 @@
+# Общие настройки конвейера Livingstone press
+
+timezone: Europe/Moscow
+series: race_to_pole          # активная серия: config/series/<id>.yaml
+
+llm:
+  model_facts: claude-sonnet-5-5   # экстрактор фактов
+  model_draft: claude-sonnet-5-5   # черновики выпусков
+  max_tokens: 4000
+  temperature_facts: 0.0
+  temperature_draft: 0.7
+
+limits:
+  post_max_chars: 1000        # подпись к фото у бота — до 1024 знаков, оставляем запас на подпись иллюстрации
+  post_min_chars: 350
+  quiz_question_max: 300
+  quiz_option_max: 100
+  quiz_explanation_max: 200
+  quiz_options_count: 4
+  draft_attempts: 3           # сколько раз ИИ переписывает черновик, если он не прошёл проверки
+  fragments_per_episode: 14   # сколько фрагментов корпуса отдаём экстрактору фактов
+  min_facts_for_draft: 3      # без стольких проверенных фактов черновик фактической рубрики не делаем
+
+schedule:
+  draft_ahead_hours: 30       # за сколько часов до выхода конвейер сам готовит черновик
+  remind_before_hours: 2      # за сколько часов напомнить редактору, если выпуск не одобрен
+  stuck_publishing_minutes: 15  # «публикуется» дольше — статус неизвестен, нужна ручная проверка
+
+illustration_caption: "Иллюстрация: нейросеть по мотивам гравюр эпохи"
+map_caption: "Карта: Livingstone press, Natural Earth, маршрут схематичный"
+archive_caption_prefix: "Источник: "
+
+sheet_tabs:
+  sources: Источники
+  facts: Факты
+  issues: Выпуски
+  votes: Голосования
+  journal: Журнал
+  summary: Сводка

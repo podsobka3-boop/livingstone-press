@@ -1,0 +1,47 @@
+"""Точка входа: python -m lp.cli <команда> [аргумент]"""
+import os
+import sys
+
+from . import corpus, draft, facts, journal, publish, report, setup, sheets
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        print("Команды: setup | corpus | facts <эпизод> | draft <выпуск> | preview <выпуск> | tick | report")
+        sys.exit(1)
+    cmd, arg = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
+    if cmd in ("tick", "report") and not (os.environ.get("SHEET_ID") and os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")):
+        print("Таблица ещё не подключена (нет SHEET_ID / GOOGLE_SERVICE_ACCOUNT_JSON) — пропускаю.")
+        return
+    if cmd == "setup":
+        setup.run()
+    elif cmd == "corpus":
+        corpus.collect()
+    elif cmd == "facts":
+        for ep in [e.strip() for e in arg.split(",") if e.strip()]:
+            facts.extract(ep)
+    elif cmd in ("draft", "preview"):
+        issue = sheets.find("issues", "id", arg)
+        if not issue:
+            raise SystemExit(f"Нет выпуска {arg} в листе «Выпуски»")
+        if cmd == "draft":
+            draft.generate(issue)
+        else:
+            draft.send_preview(issue)
+    elif cmd == "tick":
+        publish.run()
+    elif cmd == "report":
+        report.run()
+    else:
+        raise SystemExit(f"Неизвестная команда {cmd}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as exc:
+        journal.log("Конвейер", " ".join(sys.argv[1:]), "необработанная ошибка", "сбой", repr(exc))
+        raise

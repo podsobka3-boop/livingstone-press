@@ -1,0 +1,4 @@
+covers/*.jpg
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,171 @@
+# Серия «Гонка к полюсу»: Амундсен против Скотта, 1910–1912
+id: race_to_pole
+title: Гонка к полюсу
+tagline: Амундсен против Скотта, 1910–1912
+
+# ---------------------------------------------------------------------------
+# Источники, которые машина читает сама. Уровень ставит редактор:
+# A — свидетельство участника или газета эпохи, B — проверенная вторичка,
+# C — навигация (в пост не идёт).
+# ---------------------------------------------------------------------------
+sources:
+  - id: amundsen_south_pole
+    kind: gutenberg
+    title: "Roald Amundsen. The South Pole (1912), vol. 1–2"
+    url: https://www.gutenberg.org/cache/epub/4229/pg4229.txt
+    page: https://www.gutenberg.org/ebooks/4229
+    level: A
+    license: Public domain (USA), Project Gutenberg
+    year: 1912
+  - id: scott_last_expedition
+    kind: gutenberg
+    title: "Scott's Last Expedition, vol. I — дневники Р. Ф. Скотта (1913)"
+    url: https://www.gutenberg.org/cache/epub/11579/pg11579.txt
+    page: https://www.gutenberg.org/ebooks/11579
+    level: A
+    license: Public domain (USA), Project Gutenberg
+    year: 1913
+  - id: chronam_amundsen_1912
+    kind: loc_gov
+    title: "Chronicling America: газеты США о полюсе Амундсена, март 1912"
+    query: amundsen pole
+    dates: 1912-03-07/1912-03-20
+    max_items: 15
+    level: A
+    license: Library of Congress, без известных ограничений
+    year: 1912
+  - id: chronam_amundsen_1910
+    kind: loc_gov
+    title: "Chronicling America: газеты США о повороте «Фрама» на юг, 1910"
+    query: amundsen fram south
+    dates: 1910-09-15/1910-11-30
+    max_items: 10
+    level: A
+    license: Library of Congress, без известных ограничений
+    year: 1910
+
+# ---------------------------------------------------------------------------
+# Эпизоды: по ключевым словам сборщик выбирает фрагменты для факт-листа.
+# ---------------------------------------------------------------------------
+episodes:
+  E1:
+    title: "Северный полюс занят: Амундсен поворачивает на юг"
+    period: "1909–1910"
+    keywords: [Peary, Cook, "North Pole", Madeira, Funchal, telegram, secret, "change of plan", "South Pole", Nansen, Fram, Scott]
+    fork_idea: "Вы — Амундсен. Северный полюс, похоже, взят. Что делаете?"
+  E2:
+    title: "На чём идти к полюсу: собаки, пони или моторы"
+    period: "1910–1911"
+    keywords: [dogs, ponies, pony, motor, sledges, ski, Esquimaux, Greenland, Framheim, depot, "Cape Evans", Oates]
+    fork_idea: "Вы — Скотт. На ком или на чём пойдёте к полюсу?"
+  E3:
+    title: "Ледник Бирдмора: Скотт отправляет собак назад, Амундсен на полюсе"
+    period: "декабрь 1911"
+    keywords: [Meares, Dimitri, Beardmore, glacier, dogs, "Pole", Polheim, "December 14", "14th", "Upper Glacier", "Lower Glacier", sledge]
+    fork_idea: "Вы — Скотт. Собак отправить назад у подножия ледника или тащить дальше?"
+  E4:
+    title: "Последний рывок: четверо или пятеро"
+    period: "январь 1912"
+    keywords: [Bowers, Evans, Lashly, Crean, Oates, Wilson, "last supporting party", five, four, "January 3", "January 4", ski]
+    fork_idea: "Вы — Скотт. Кто пойдёт к полюсу?"
+  HOAX:
+    title: "Правда или утка: звери сбежали из зоопарка Центрального парка (New York Herald, 1874)"
+    period: "1874"
+    keywords: []
+    manual_facts: true     # факты вносит редактор по Museum of Hoaxes и полосе газеты
+  SYSTEM:
+    title: "Из мастерской: как делается газета"
+    period: "2026"
+    keywords: []
+    manual_facts: true
+
+# ---------------------------------------------------------------------------
+# План выпусков стартовой недели (время московское). Дальше — пн/ср/пт 19:00.
+# rubric: запуск | завязка | а_если_бы | случилось | утка | карта | мастерская
+# ---------------------------------------------------------------------------
+issues:
+  - id: R01
+    rubric: запуск
+    when: "2026-12-22 15:00"
+    episode: SYSTEM
+    brief: >
+      Первый номер. Объяснить, как читать газету: каждая серия — реальная экспедиция,
+      выпуск обрывается на решении, читатель голосует в викторине и сразу видит, как было
+      на самом деле; по выбору большинства выходит «А если бы…» (вымысел, синяя полоса),
+      затем «А случилось вот что» (факт, сепия). Первая серия — «Гонка к полюсу».
+      Честно сказать, что делает машина: ищет источники, пишет черновики; редактор
+      проверяет факты и одобряет каждый выпуск; иллюстрации делает нейросеть.
+    quiz: false
+  - id: R02
+    rubric: завязка
+    when: "2026-12-22 17:00"
+    episode: E1
+    poll_hours: 16
+    brief: "Выпуск 1. Амундсен готовил «Фрам» к Северному полюсу, но в 1909 году Кук и Пири объявляют, что полюс взят. Довести до решения Амундсена."
+    quiz: true
+  - id: R03
+    rubric: утка
+    when: "2026-12-22 20:00"
+    episode: HOAX
+    brief: "Перебивка «Правда или утка»: газетная мистификация о зверях, сбежавших из зоопарка. Викторина «Что из этого правда?»."
+    quiz: true
+  - id: R04
+    rubric: а_если_бы
+    when: "2026-12-23 11:00"
+    episode: E1
+    depends_on: R02
+    brief: "Как пошла бы история, если бы Амундсен поступил так, как выбрало большинство."
+    quiz: false
+  - id: R05
+    rubric: случилось
+    when: "2026-12-23 14:00"
+    episode: E1
+    next_episode: E2
+    resolves: R02
+    poll_hours: 19
+    brief: "А случилось вот что: как Амундсен на самом деле повернул на юг и как об этом узнал Скотт. Затем новая развилка: на чём идти к полюсу."
+    quiz: true
+  - id: R06
+    rubric: карта
+    when: "2026-12-23 19:00"
+    episode: E2
+    brief: "Карта «Две базы»: Фрамхейм Амундсена и мыс Эванс Скотта, расстояния до полюса. Короткий текст-пояснение к карте."
+    quiz: false
+  - id: R07
+    rubric: а_если_бы
+    when: "2026-12-24 11:00"
+    episode: E2
+    depends_on: R05
+    brief: "Как пошла бы гонка, если бы Скотт выбрал транспорт, за который проголосовало большинство."
+    quiz: false
+  - id: R08
+    rubric: случилось
+    when: "2026-12-24 14:00"
+    episode: E2
+    next_episode: E3
+    resolves: R05
+    poll_hours: 5
+    brief: "А случилось вот что: на чём на самом деле шли Скотт и Амундсен. Новая развилка: у ледника Бирдмора — отправить собак назад?"
+    quiz: true
+  - id: R09
+    rubric: мастерская
+    when: "2026-12-24 17:00"
+    episode: SYSTEM
+    brief: "«Из мастерской»: как делается газета — источники, факт-лист, черновик нейросети, проверки, редактор, публикация. Что выбирали читатели за первые дни."
+    quiz: false
+  - id: R10
+    rubric: а_если_бы
+    when: "2026-12-24 21:00"
+    episode: E3
+    depends_on: R08
+    brief: "Как пошла бы гонка, если бы Скотт поступил с собаками так, как выбрало большинство."
+    quiz: false
+  - id: R11
+    rubric: случилось
+    when: "2026-12-25 10:00"
+    episode: E3
+    next_episode: E4
+    resolves: R08
+    poll_hours: 48
+    brief: "А случилось вот что: собаки Мирса повернули назад, Амундсен 14 декабря уже на полюсе. Новая развилка: четверо или пятеро на последний рывок."
+    quiz: true
