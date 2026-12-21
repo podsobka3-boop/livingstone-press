@@ -42,6 +42,9 @@ def select_fragments(fragments, keywords, limit):
     scored = []
     for frag in fragments:
         low = frag["text"].lower()
+        digits = sum(ch.isdigit() for ch in low) / max(1, len(low))
+        if digits > 0.04 or "facing p" in low:
+            continue  # оглавления, списки иллюстраций, указатели
         score = sum(low.count(k.lower()) for k in keywords)
         distinct = sum(1 for k in keywords if k.lower() in low)
         if distinct >= 2:

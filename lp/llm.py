@@ -25,12 +25,8 @@ def ask_json(system: str, user: str, model_key: str, temperature: float):
         system=system,
         messages=[{"role": "user", "content": user}],
     )
-    try:
-        resp = client().messages.create(temperature=temperature, **params)
-    except anthropic.BadRequestError as exc:
-        if "temperature" not in str(exc).lower():
-            raise
-        resp = client().messages.create(**params)  # модель не принимает temperature
+    # Текущий SDK и модели не принимают temperature: строгость экстрактора задаётся инструкцией.
+    resp = client().messages.create(**params)
     text = "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
     usage = getattr(resp, "usage", None)
     tokens = f"{getattr(usage, 'input_tokens', '?')}→{getattr(usage, 'output_tokens', '?')}"

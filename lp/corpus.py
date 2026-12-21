@@ -86,7 +86,7 @@ def _register_sources(report):
 
 CHAPTER_RE = re.compile(r"^(CHAPTER\s+[IVXLC\d]+.*|[IVXLC]+\.\s+[A-Z].{3,80})$")
 DIARY_DATE_RE = re.compile(
-    r"^_?(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+[A-Z][a-z]+\s+\d{1,2}(st|nd|rd|th)?[.,]?.*_?$"
+    r"^_?(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)_?,?\s*_?([A-Z][a-z]+)_?\.?\s*(\d{1,2})"
 )
 
 
@@ -105,8 +105,9 @@ def _gutenberg(src) -> list[dict]:
             continue
         if CHAPTER_RE.match(p) and len(p) < 90:
             chapter = p
-        if DIARY_DATE_RE.match(p) and len(p) < 90:
-            diary_date = p.strip("_ ")
+        m = DIARY_DATE_RE.match(p)
+        if m:
+            diary_date = f"{m.group(1)}, {m.group(2)} {m.group(3)}"
         buf.append(p)
         if sum(len(x) for x in buf) >= FRAGMENT_CHARS:
             frags.append(_frag(src, len(frags), " ".join(buf), chapter, diary_date))
