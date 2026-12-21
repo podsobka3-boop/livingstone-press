@@ -46,7 +46,11 @@ def run():
 
 def find_editor():
     """Ищет личный чат, где редактор написал боту /start, и выводит его id."""
-    updates = tg.call("getUpdates", timeout=0)
+    me = tg.call("getMe")
+    print(f"\n>>> Токен принадлежит боту @{me.get('username')}")
+    updates = tg.call("getUpdates", timeout=0, allowed_updates=["message", "channel_post", "poll"])
+    print(f">>> Новых событий у бота: {len(updates)}; типы: "
+          f"{sorted({k for u in updates for k in u if k != 'update_id'}) or '—'}")
     chats = {}
     for u in updates:
         msg = u.get("message") or {}
