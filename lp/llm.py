@@ -1,48 +1,80 @@
-"""Вызовы языковой модели (Claude API) с разбором JSON-ответа."""
-import json
-import re
-
+"""Вызовы языковой модели (Claude API). Ответ берём через вызов инструмента со схемой —
+API возвращает уже разобранный JSON, без ручного парсинга текста."""
 import anthropic
 
 from .config import SETTINGS, secret
 
 _client = None
 
+FACTS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "facts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "claim": {"type": "string"},
+                    "date": {"type": "string"},
+                    "place": {"type": "string"},
+                    "people": {"type": "string"},
+                    "fragment_id": {"type": "string"},
+                    "excerpt": {"type": "string"},
+                    "conflict": {"type": "boolean"},
+                },
+                "required": ["claim", "fragment_id", "excerpt"],
+            },
+        }
+    },
+    "required": ["facts"],
+}
+
+DRAFT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"},
+        "text": {"type": "string"},
+        "quiz": {
+            "type": ["object", "null"],
+            "properties": {
+                "question": {"type": "string"},
+                "options": {"type": "array", "items": {"type": "string"}},
+                "correct": {"type": "integer"},
+                "explanation": {"type": "string"},
+            },
+        },
+    },
+    "required": ["title", "text"],
+}
+
 
 def client():
     global _client
     if _client is None:
-        _client = anthropic.Anthropic(api_key=secret("ANTHROPIC_API_KEY"))
+        _client = anthropic.Anthropic(api_key=secret("ANTHROPIC_API_KEY"), max_retries=3)
     return _client
 
 
-def ask_json(system: str, user: str, model_key: str, temperature: float):
-    """Просит модель ответить JSON-ом внутри <json>…</json> и разбирает его."""
+def ask_json(system: str, user: str, model_key: str, temperature: float = 0.0):
+    """Возвращает (данные, модель, токены). temperature оставлен для совместимости вызовов."""
     model = SETTINGS["llm"][model_key]
-    params = dict(
+    schema = FACTS_SCHEMA if model_key == "model_facts" else DRAFT_SCHEMA
+    tool = {"name": "submit", "description": "Сдать результат в редакцию.", "input_schema": schema}
+    resp = client().messages.create(
         model=model,
         max_tokens=SETTINGS["llm"]["max_tokens"],
-        system=system,
+        system=system + "\n\nСдай результат вызовом инструмента submit.",
         messages=[{"role": "user", "content": user}],
+        tools=[tool],
+        tool_choice={"type": "tool", "name": "submit"},
     )
-    # Текущий SDK и модели не принимают temperature: строгость экстрактора задаётся инструкцией.
-    resp = client().messages.create(**params)
-    text = "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
-    usage = getattr(resp, "usage", None)
-    tokens = f"{getattr(usage, 'input_tokens', '?')}→{getattr(usage, 'output_tokens', '?')}"
-    return parse_json(text), model, tokens
-
-
-def parse_json(text: str):
-    match = re.search(r"<json>(.*?)</json>", text, re.S)
-    raw = match.group(1) if match else text
-    raw = raw.strip()
-    raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
-    try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        start = min([i for i in (raw.find("{"), raw.find("[")) if i >= 0], default=-1)
-        end = max(raw.rfind("}"), raw.rfind("]"))
-        if start >= 0 and end > start:
-            return json.loads(raw[start:end + 1])
-        raise ValueError("Модель вернула не JSON: " + text[:300])
+    data = next((b.input for b in resp.content if getattr(b, "type", "") == "tool_use"), None)
+    if data is None:
+        raise ValueError(f"модель не вызвала инструмент (stop_reason={resp.stop_reason})")
+    if resp.stop_reason == "max_tokens":
+        raise ValueError("ответ модели обрезан по лимиту токенов")
+    usage = resp.usage
+    tokens = f"{usage.input_tokens}→{usage.output_tokens}"
+    if model_key == "model_facts":
+        data = data.get("facts", [])
+    return data, model, tokens

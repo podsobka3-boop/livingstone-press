@@ -19,8 +19,15 @@ def main():
     elif cmd == "corpus":
         corpus.collect()
     elif cmd == "facts":
+        failed = []
         for ep in [e.strip() for e in arg.split(",") if e.strip()]:
-            facts.extract(ep)
+            try:
+                facts.extract(ep)
+            except (Exception, SystemExit) as exc:
+                failed.append(ep)
+                journal.log("Экстрактор фактов", ep, "эпизод", "сбой", repr(exc))
+        if failed:
+            raise SystemExit(f"Не получилось для эпизодов: {', '.join(failed)} — остальные записаны")
     elif cmd in ("draft", "preview"):
         issue = sheets.find("issues", "id", arg)
         if not issue:

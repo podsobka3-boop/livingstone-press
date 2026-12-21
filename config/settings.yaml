@@ -6,7 +6,7 @@ series: race_to_pole          # активная серия: config/series/<id>.
 llm:
   model_facts: claude-sonnet-5-5   # экстрактор фактов
   model_draft: claude-sonnet-5-5   # черновики выпусков
-  max_tokens: 4000
+  max_tokens: 12000
   temperature_facts: 0.0
   temperature_draft: 0.7
 
