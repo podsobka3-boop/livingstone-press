@@ -87,7 +87,8 @@ def publish(issue, s):
         return
     episodes = [issue["эпизод"]] + ([issue["след_эпизод"]] if issue.get("след_эпизод") else [])
     facts = approved_facts(episodes)
-    extra = issue["бриф"] + " " + " ".join(
+    extra = issue["бриф"] + " " + s.get("tagline", "") + " " + " ".join(
+        s["episodes"].get(ep, {}).get("period", "") for ep in episodes) + " " + " ".join(
         f"{v['вариант']} {v['доля']} {v['всего']}" for v in sheets.rows("votes")
         if v["выпуск"] in (issue.get("зависит_от"), issue.get("решает"))
     ) + " " + " ".join(f"{r['значение']}" for r in sheets.rows("summary"))

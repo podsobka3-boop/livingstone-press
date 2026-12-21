@@ -91,7 +91,8 @@ def build_prompt(issue, s, issues_by_id):
         e = s["episodes"].get(ep, {})
         parts.append(f"Эпизод {ep}: {e.get('title', '')} ({e.get('period', '')}). Идея развилки: {e.get('fork_idea', '—')}")
     parts.append("Проверенный факт-лист:\n" + _facts_block(facts))
-    extra_allowed = issue["бриф"]
+    extra_allowed = " ".join([issue["бриф"], s.get("tagline", "")] +
+                             [s["episodes"].get(ep, {}).get("period", "") for ep in episodes])
 
     if issue.get("зависит_от"):  # «А если бы…»
         dep = issues_by_id.get(issue["зависит_от"], {})
