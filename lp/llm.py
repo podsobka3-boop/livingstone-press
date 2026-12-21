@@ -37,6 +37,7 @@ DRAFT_SCHEMA = {
     "properties": {
         "title": {"type": "string"},
         "text": {"type": "string"},
+        "image_scene": {"type": "string"},
         "quiz": {
             "type": "object",
             "properties": {

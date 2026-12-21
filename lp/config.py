@@ -53,3 +53,30 @@ def secret(name: str, required: bool = True) -> str | None:
             f"Нет секрета {name}. Добавьте его в GitHub: Settings → Secrets and variables → Actions."
         )
     return value or None
+
+
+def illustration_style() -> str:
+    text = (CONFIG / "style" / "illustration.md").read_text(encoding="utf-8")
+    return text.split("STYLE:", 1)[1].strip()
+
+
+def normalize_status(issue: dict) -> tuple[str, str]:
+    """Статус и замечание: «на доработку: убрать вторую фразу» → ('на доработку', 'убрать вторую фразу')."""
+    raw = (issue.get("статус") or "").strip()
+    low = raw.lower()
+    for st in ("на доработку", "одобрен", "отклонён", "отклонен"):
+        if low.startswith(st):
+            note = raw[len(st):].strip(" :.,—-\n")
+            return ("отклонён" if st == "отклонен" else st), note
+    return low, ""
+
+
+def find_image(issue_id: str) -> str | None:
+    """Картинка, названная по номеру выпуска: R03.jpg, R03_любое.png …"""
+    if not IMAGES.exists():
+        return None
+    for p in sorted(IMAGES.iterdir()):
+        stem = p.stem.lower()
+        if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and (stem == issue_id.lower() or stem.startswith(issue_id.lower() + "_")):
+            return p.name
+    return None

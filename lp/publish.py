@@ -4,7 +4,7 @@
 from datetime import timedelta
 
 from . import checks, cover, draft, journal, sheets, tg
-from .config import SETTINGS, fmt_when, now, parse_when, series
+from .config import SETTINGS, fmt_when, normalize_status, now, parse_when, series
 from .facts import approved_facts
 
 SERVICE = "Публикатор"
@@ -23,7 +23,9 @@ def run():
     sch = SETTINGS["schedule"]
 
     for issue in sorted(issues, key=lambda i: i["выход"]):
-        status = issue["статус"].strip().lower()
+        status, _note = normalize_status(issue)
+        if status not in ("опубликован", "публикуется"):
+            issue = draft.attach_image(issue)
         try:
             when = parse_when(issue["выход"])
         except ValueError:
@@ -82,6 +84,7 @@ def run():
 
 
 def publish(issue, s):
+    issue = draft.attach_image(issue)
     if issue.get("message_id"):
         journal.log(SERVICE, issue["id"], "публикация", "пропуск", "message_id уже есть — второй раз не публикуем")
         return

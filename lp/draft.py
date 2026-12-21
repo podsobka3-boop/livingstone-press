@@ -1,7 +1,7 @@
 """Черновик выпуска: языковая модель пишет текст и викторину по проверенным фактам,
 скрипт проверяет, при провале модель переписывает (до N попыток), затем превью уходит редактору."""
 from . import checks, cover, journal, llm, sheets, tg
-from .config import SETTINGS, editorial_guide, fmt_when, now, parse_when, secret, series
+from .config import SETTINGS, editorial_guide, find_image, illustration_style, normalize_status, now, parse_when, secret, series
 from .facts import approved_facts
 
 SERVICE = "Черновик (ИИ + проверки)"
@@ -37,7 +37,8 @@ SYSTEM_TMPL = """Ты — выпускающий редактор-чернови
 — Заголовок 3–8 слов, как газетная шапка, без точки в конце.
 — Викторина: вопрос до 300 знаков, ровно 4 варианта до 90 знаков, верный — один, пояснение до 190 знаков с фактом.
 
-Поля ответа: title, text, quiz (question, options — ровно 4, correct — номер верного от 1 до 4, explanation).
+image_scene — сцена для гравюры на английском, 40–80 слов: кто, где, что делают, время года, свет, ключевые предметы эпохи; люди вдалеке или со спины; без текста. Для рубрики «карта» — пустая строка.
+Поля ответа: title, text, image_scene, quiz (question, options — ровно 4, correct — номер верного от 1 до 4, explanation).
 Если викторины нет, заполни quiz пустыми строками, options — пустым списком, correct — 0."""
 
 
@@ -124,8 +125,11 @@ def build_prompt(issue, s, issues_by_id):
         stats = _stats_text()
         parts.append("Сводка конвейера и аудитории:\n" + stats)
         extra_allowed += " " + stats
-    if issue.get("комментарий_редактора") and issue["статус"] == "на доработку":
-        parts.append("Замечания редактора к прошлой версии — учти их: " + issue["комментарий_редактора"])
+    status, note = normalize_status(issue)
+    feedback = " ".join(x for x in (note, issue.get("комментарий_редактора", "")) if x).strip()
+    if status == "на доработку" and feedback:
+        prev = f"Заголовок: {issue.get('заголовок', '')}\nТекст: {issue.get('текст', '')}"
+        parts.append("Прошлая версия:\n" + prev + "\n\nЗамечания редактора — обязательно учти их: " + feedback)
     return "\n\n".join(parts), facts, extra_allowed
 
 
@@ -164,6 +168,8 @@ def generate(issue: dict, issues_by_id: dict | None = None):
             "варианты": "\n".join(o.strip() for o in quiz.get("options", [])) if quiz else "",
             "верный": str(quiz.get("correct", "")) if quiz else "",
             "пояснение": quiz.get("explanation", "") if quiz else "",
+            "промт_иллюстрации": (illustration_style() + "\n\nSCENE: " + result["image_scene"].strip())
+                                  if (result.get("image_scene") or "").strip() else "",
         })
         problems = checks.check(candidate, facts, extra, now().year)
         if not problems:
@@ -174,7 +180,8 @@ def generate(issue: dict, issues_by_id: dict | None = None):
 
     status = "на проверке" if not problems else "отбракован"
     sheets.update("issues", issue["_row"], {
-        **{k: candidate[k] for k in ("заголовок", "текст", "вопрос", "варианты", "верный", "пояснение")},
+        **{k: candidate[k] for k in ("заголовок", "текст", "вопрос", "варианты", "верный", "пояснение",
+                                     "промт_иллюстрации")},
         "статус": status,
         "проверки": "пройдены" if not problems else "; ".join(problems),
         "попыток": attempts,
@@ -190,6 +197,7 @@ def send_preview(issue, s=None):
     s = s or series()
     sheet_url = f"https://docs.google.com/spreadsheets/d/{secret('SHEET_ID')}"
     when = parse_when(issue["выход"])
+    issue = attach_image(issue)
     head = (f"ПРЕВЬЮ {issue['id']} · {issue['рубрика']} · выход {issue['выход']}\n"
             f"Статус: {issue['статус']}. Проверки: {issue.get('проверки') or 'пройдены'}\n")
     body = checks.full_post(issue).replace("<b>", "").replace("</b>", "").replace("<i>", "").replace("</i>", "")
@@ -210,3 +218,20 @@ def send_preview(issue, s=None):
     if path:
         tg.notify_editor(f"Обложка {issue['id']}", photo_path=path)
     tg.notify_editor(head + "\n" + body + quiz + tail)
+    if issue.get("промт_иллюстрации") and not issue.get("иллюстрация"):
+        tg.notify_editor(f"Промт для гравюры {issue['id']} (Gemini / Nano Banana). Готовую картинку назовите "
+                         f"{issue['id']}.jpg и загрузите в папку images/ — она подставится сама.\n\n"
+                         + issue["промт_иллюстрации"])
+
+
+def attach_image(issue: dict) -> dict:
+    """Если в images/ есть файл с номером выпуска, а в таблице картинки нет — подставляет её."""
+    if issue.get("иллюстрация"):
+        return issue
+    name = find_image(issue["id"])
+    if not name:
+        return issue
+    origin = "карта" if any(w in name.lower() for w in ("map", "karta", "карта")) else "нейросеть"
+    if issue.get("_row"):
+        sheets.update("issues", issue["_row"], {"иллюстрация": name, "происхождение": issue.get("происхождение") or origin})
+    return {**issue, "иллюстрация": name, "происхождение": issue.get("происхождение") or origin}
