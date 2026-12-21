@@ -60,8 +60,11 @@ def find_editor():
     if not chats:
         print("\n>>> Бот не видит личных сообщений. Напишите боту /start и запустите настройку ещё раз.\n")
         return
+    already = tg.editor_chat()
     for cid, name in chats.items():
         print(f"\n>>> EDITOR_CHAT_ID = {cid}   ({name.strip()})\n")
+        if already:
+            continue  # секрет уже задан — не дублируем приветствие в чат
         tg.call("sendMessage", chat_id=cid,
                 text=f"Редакция Livingstone press на связи. Ваш EDITOR_CHAT_ID: {cid}\n"
                      "Добавьте его в секреты репозитория — и сюда будут приходить превью и напоминания.")

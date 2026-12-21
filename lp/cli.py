@@ -33,6 +33,9 @@ def main():
         if not issue:
             raise SystemExit(f"Нет выпуска {arg} в листе «Выпуски»")
         if cmd == "draft":
+            feedback = sys.argv[3] if len(sys.argv) > 3 else ""
+            if feedback:
+                issue["_feedback"] = feedback
             draft.generate(issue)
         else:
             draft.send_preview(issue)

@@ -33,11 +33,13 @@ SYSTEM_TMPL = """Ты — выпускающий редактор-чернови
 Жёсткие правила черновика:
 — Все даты, числа, имена и события — только из факт-листа или брифа. Чего там нет — не пиши.
 — Если факт помечен как спорный, подавай его «по словам …» / «по книге …».
-— Текст 500–{max_chars} знаков без заголовка. Короткие абзацы, разделённые пустой строкой. Без markdown и без эмодзи (кроме ⚠ в вымысле).
+— Текст 500–{max_chars} знаков без заголовка. Короткие абзацы, разделённые пустой строкой. Без markdown. Эмодзи — только из навигационного набора гайда, в начале абзаца, не больше 4.
 — Заголовок 3–8 слов, как газетная шапка, без точки в конце.
 — Викторина: вопрос до 300 знаков, ровно 4 варианта до 90 знаков, верный — один, пояснение до 190 знаков с фактом.
 
 image_scene — сцена для гравюры на английском, 40–80 слов: кто, где, что делают, время года, свет, ключевые предметы эпохи; люди вдалеке или со спины; без текста. Для рубрики «карта» — пустая строка.
+Замечания редактора важнее общих правил гайда (тон, оформление, длина абзацев, эмодзи) — выполняй их.
+Не нарушай только правила о фактах (цифры и имена из факт-листа) и о пометке вымысла.
 Поля ответа: title, text, image_scene, quiz (question, options — ровно 4, correct — номер верного от 1 до 4, explanation).
 Если викторины нет, заполни quiz пустыми строками, options — пустым списком, correct — 0."""
 
@@ -126,8 +128,8 @@ def build_prompt(issue, s, issues_by_id):
         parts.append("Сводка конвейера и аудитории:\n" + stats)
         extra_allowed += " " + stats
     status, note = normalize_status(issue)
-    feedback = " ".join(x for x in (note, issue.get("комментарий_редактора", "")) if x).strip()
-    if status == "на доработку" and feedback:
+    feedback = " ".join(x for x in (note, issue.get("комментарий_редактора", ""), issue.get("_feedback", "")) if x).strip()
+    if (status == "на доработку" or issue.get("_feedback")) and feedback:
         prev = f"Заголовок: {issue.get('заголовок', '')}\nТекст: {issue.get('текст', '')}"
         parts.append("Прошлая версия:\n" + prev + "\n\nЗамечания редактора — обязательно учти их: " + feedback)
     return "\n\n".join(parts), facts, extra_allowed
@@ -151,6 +153,10 @@ def generate(issue: dict, issues_by_id: dict | None = None):
         journal.log(SERVICE, issue["id"], "подготовка черновика", "ждёт факты", msg)
         return None
 
+    status_now, note = normalize_status(issue)
+    if note or issue.get("_feedback"):
+        keep = " | ".join(x for x in (issue.get("комментарий_редактора", ""), note, issue.get("_feedback", "")) if x)
+        sheets.update("issues", issue["_row"], {"комментарий_редактора": keep})
     system = SYSTEM_TMPL.format(guide=editorial_guide(), max_chars=SETTINGS["limits"]["post_max_chars"] - 50)
     attempts = int(issue.get("попыток") or 0)
     feedback = ""

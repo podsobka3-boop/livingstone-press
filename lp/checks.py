@@ -135,7 +135,13 @@ def check(issue: dict, facts: list[dict], extra_allowed: str = "", year_now: int
             problems.append(f"упоминание «{word}» без пометки о запрете в РФ")
 
     # 6. Эмодзи
-    bad = {ch for ch in EMOJI_RE.findall(everything) if ch not in STOPLIST["allowed_emoji"]}
+    found = EMOJI_RE.findall(everything)
+    bad = {ch for ch in found if ch not in STOPLIST["allowed_emoji"]}
     if bad:
-        problems.append("лишние эмодзи: " + " ".join(sorted(bad)))
+        problems.append("эмодзи не из навигационного набора: " + " ".join(sorted(bad)))
+    in_text = [ch for ch in EMOJI_RE.findall(text) if ch != "✔"]
+    if len(in_text) > STOPLIST.get("max_emoji_per_post", 5):
+        problems.append(f"эмодзи в тексте {len(in_text)}, не больше {STOPLIST.get('max_emoji_per_post', 5)}")
+    if EMOJI_RE.search(title + " ".join(options_list(issue))):
+        problems.append("эмодзи в заголовке или вариантах викторины")
     return problems

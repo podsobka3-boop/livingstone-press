@@ -10,6 +10,10 @@ on:
         type: choice
         options: [draft, preview]
         default: draft
+      feedback:
+        description: "Замечание редактора (необязательно)"
+        required: false
+        default: ""
 concurrency:
   group: pipeline
   cancel-in-progress: false
@@ -33,4 +37,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python -m lp.cli ${{ inputs.mode }} "${{ inputs.issue }}"
+      - run: python -m lp.cli "$MODE" "$ISSUE" "$FEEDBACK"
+        env:
+          MODE: ${{ inputs.mode }}
+          ISSUE: ${{ inputs.issue }}
+          FEEDBACK: ${{ inputs.feedback }}
