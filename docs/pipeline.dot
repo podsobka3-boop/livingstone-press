@@ -1,0 +1,110 @@
+digraph P {
+  graph [rankdir=TB, bgcolor="#F1E8D3", fontname="Old Standard TT", fontsize=30, pad=0.6, nodesep=0.45, ranksep=0.55, newrank=true,
+         label=<<B>Livingstone press — путь выпуска от источника до публикации</B><BR/><FONT POINT-SIZE="20">Основной формат: выпуск серии с викториной (Telegram). Цвет блока — кто исполняет. На стрелках — условия переходов, в «»  — состояние материала.</FONT>>, labelloc=t];
+  node  [fontname="Old Standard TT", fontsize=17, shape=box, style="rounded,filled", color="#2A2018", penwidth=1.6, margin="0.18,0.1"];
+  edge  [fontname="Old Standard TT", fontsize=15, color="#2A2018", penwidth=1.4, arrowsize=0.8];
+
+  /* ---------- triggers & sources ---------- */
+  T1 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 1 · действие человека</B><BR/>редактор запускает подготовку серии<BR/>(кнопка в GitHub Actions, раз в серию)>];
+  T2 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 2 · расписание</B><BR/>публикатор каждые ~12 минут<BR/>(GitHub Actions cron)>];
+  T3 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 3 · событие</B><BR/>викторина закрылась,<BR/>голоса записаны>];
+  S  [shape=cylinder, fillcolor="#EFE3C4", style="filled", label=<<B>ИСТОЧНИКИ</B><BR/>Project Gutenberg: «The South Pole» Амундсена,<BR/>дневники Скотта (уровень A)<BR/>Chronicling America: газеты США 1910–1912 (A)<BR/>вручную: Museum of Hoaxes (B)<BR/><I>Нужно: текст, страница/глава, дата, лицензия</I>>];
+
+  subgraph cluster_prep {
+    label=<<B>ПОДГОТОВКА СЕРИИ</B>  · раз в серию>; fontsize=22; style="dashed"; color="#6E5F50";
+    A1 [fillcolor="#C9D3D6", label=<<B>СКРИПТ · Сбор корпуса</B><BR/>скачать тексты, нарезать на фрагменты,<BR/>сохранить ссылку, главу, дату, лицензию>];
+    dA1 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Источник\nответил?"];
+    A1x [fillcolor="#C9D3D6", label=<<B>СКРИПТ</B> · пропустить источник,<BR/>запись в журнал, «вместо» не ищем>];
+    A2 [fillcolor="#D9CDE3", label=<<B>ИИ (Claude API) · Факт-лист</B><BR/>карточки фактов: кто, где, когда, сколько<BR/>+ дословная выдержка и id фрагмента>];
+    dA2 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Выдержка есть\nво фрагменте?"];
+    A2x [fillcolor="#C9D3D6", label=<«отбракован автоматически»<BR/><I>(модель дописала по памяти)</I>>];
+    A3 [fillcolor="#E6C88F", label=<<B>ЧЕЛОВЕК · Редактор · ВОРОТА 1</B><BR/>сверяет каждую карточку с выдержкой и источником A/B<BR/>«кандидат» → «проверен» / «спорный» / «отклонён»>];
+  }
+
+  subgraph cluster_cycle {
+    label=<<B>ЦИКЛ ВЫПУСКА</B>  · для каждого выпуска из плана>; fontsize=22; style="dashed"; color="#6E5F50";
+    B0 [fillcolor="#C9D3D6", label=<<B>СКРИПТ</B> · выпуск в плане серии<BR/>«план»>];
+    dB1 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="До выхода ≤ 30 ч\nи нужные голоса\nуже есть?"];
+    dB0 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Выпуск уже\nобработан?"];
+    dB2 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Проверенных\nфактов ≥ 3?"];
+    B2w [fillcolor="#C9D3D6", label=<«ждёт факты» — запись в таблицу,<BR/>редактор проверяет карточки эпизода>];
+    B1 [fillcolor="#D9CDE3", label=<<B>ИИ (Claude API) · Черновик</B><BR/>текст по проверенным фактам, викторина,<BR/>сцена для гравюры · «черновик»>];
+    B2 [fillcolor="#C9D3D6", label=<<B>СКРИПТ · Автопроверки</B><BR/>длина ≤ 1024 · викторина · цифры ↔ факт-лист<BR/>стоп-лист · пометка вымысла · эмодзи>];
+    dB3 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Проверки\nпройдены?"];
+    B2r [fillcolor="#C9D3D6", label=<«отбракован» после 3 попыток —<BR/>причины в таблице, сообщение редактору>];
+    B3 [fillcolor="#C9D3D6", label=<<B>БОТ</B> · превью и промт гравюры редактору в Telegram<BR/>«на проверке»>];
+    B3a [fillcolor="#D9CDE3", label=<<B>ИИ + ЧЕЛОВЕК · Гравюра</B><BR/>Nano Banana по промту, редактор отбирает,<BR/>файл images/R##.jpg подставляется сам>];
+    B4 [fillcolor="#E6C88F", label=<<B>ЧЕЛОВЕК · Выпускающий редактор · ВОРОТА 2</B><BR/>Одобряет, только если:<BR/>1. каждая дата, цифра и имя — из проверенного факт-листа<BR/>2. тон невозмутимый газетный, рубрика по гайду<BR/>3. нет слов из стоп-листа, вымысел начат строкой «Это вымысел»<BR/>4. в викторине один однозначно верный ответ<BR/>5. на гравюре нет анахронизмов и карикатурных людей>];
+    dB4 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Решение\nредактора"];
+    B4x [fillcolor="#E6C88F", label=<«отклонён» — выпуск снят>];
+    dB5 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Время выхода\nнаступило?"];
+    B5n [fillcolor="#C9D3D6", label=<<B>БОТ</B> · за 2 ч до выхода без одобрения —<BR/>напоминание редактору; без одобрения не публикуем>];
+    dB6 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Текст после правок\nснова прошёл\nпроверки?"];
+    B6 [fillcolor="#C9D3D6", label=<<B>СКРИПТ · Обложка</B><BR/>шапка газеты, гравюра, заголовок,<BR/>подпись «Иллюстрация: нейросеть…»>];
+    B7 [fillcolor="#C9D3D6", label=<<B>БОТ · Публикация</B> в t.me/livingstone_press<BR/>пост + викторина · «публикуется»>];
+    dB7 [shape=diamond, style="filled", fillcolor="#F7F0DF", label="Telegram\nподтвердил?"];
+    B7e [fillcolor="#C9D3D6", label=<<B>Ошибка сети:</B> 1 повтор.<BR/>Нет ответа 15 мин → «неизвестно»,<BR/>повторно НЕ публикуем, пишем редактору>];
+    B7h [fillcolor="#E6C88F", label=<<B>ЧЕЛОВЕК</B> · сначала проверяет канал:<BR/>пост есть → вписывает message_id, «опубликован»<BR/>поста нет → возвращает «одобрен»>];
+    B8 [fillcolor="#C9D3D6", label=<«опубликован» · message_id, ссылка,<BR/>время закрытия викторины → в таблицу>];
+    B9 [fillcolor="#C9D3D6", label=<<B>БОТ · Голоса</B> · по сроку закрывает викторину,<BR/>итоги по вариантам → лист «Голосования»<BR/><B>→ ТРИГГЕР 3</B>>];
+  }
+
+  END [shape=box, style="filled,bold", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>КОНЕЦ</B> · выпуск опубликован и сохранён<BR/>таблица: Выпуски, Голосования, Журнал · сводка метрик>];
+
+  STORE [shape=note, fillcolor="#EFE3C4", style="filled", label=<<B>ГДЕ ХРАНИТСЯ СОСТОЯНИЕ</B><BR ALIGN="LEFT"/>Google-таблица «База редакции»: Источники, Факты, Выпуски,<BR ALIGN="LEFT"/>Голосования, Журнал (каждый шаг: что взял, что сделал, что не вышло), Сводка<BR ALIGN="LEFT"/>GitHub-репозиторий: корпус фрагментов, гравюры, код, журнал запусков<BR ALIGN="LEFT"/><BR ALIGN="LEFT"/><B>ПЛОЩАДКА И РАСПИСАНИЕ</B><BR ALIGN="LEFT"/>Telegram t.me/livingstone_press · стартовая неделя: 2–4 выпуска в день,<BR ALIGN="LEFT"/>далее пн/ср/пт 19:00 МСК · голосование 5–48 ч<BR ALIGN="LEFT"/>>];
+  LEG [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="6" BGCOLOR="#F7F0DF" COLOR="#2A2018">
+      <TR><TD COLSPAN="2"><B>КТО ИСПОЛНЯЕТ</B></TD></TR>
+      <TR><TD BGCOLOR="#E6C88F" WIDTH="40"> </TD><TD ALIGN="LEFT">человек (редактор)</TD></TR>
+      <TR><TD BGCOLOR="#C9D3D6"> </TD><TD ALIGN="LEFT">скрипт / бот (Python, GitHub Actions)</TD></TR>
+      <TR><TD BGCOLOR="#D9CDE3"> </TD><TD ALIGN="LEFT">ИИ (Claude API, Nano Banana)</TD></TR>
+      <TR><TD BGCOLOR="#F7F0DF" BORDER="1"> </TD><TD ALIGN="LEFT">развилка</TD></TR></TABLE>>];
+
+  /* ---------- edges ---------- */
+  T1 -> A1; S -> A1 [style=dashed, label=" тексты"];
+  A1 -> dA1;
+  dA1 -> A1x [label=" нет / ошибка"];
+  dA1 -> A2 [label=" да, или уже скачан\n (повторно не качаем)"];
+  A2 -> dA2;
+  dA2 -> A2x [label=" нет"];
+  dA2 -> A3 [label=" да · «кандидат»"];
+
+  T2 -> B0;
+  T3 -> B0 [label=" запускает зависимые выпуски\n «А если бы…», «А случилось»"];
+  B0 -> dB0;
+  dB0 -> END [label=" да: message_id есть —\n пропуск, второй раз не публикуем", style=dashed];
+  dB0 -> dB1 [label=" нет"];
+  dB1 -> B0 [label=" нет — ждать\n следующего запуска", style=dashed, constraint=false];
+  dB1 -> dB2 [label=" да"];
+  dB2 -> B2w [label=" нет"];
+  B2w -> A3 [style=dashed, label=" редактор проверяет;\n выпуск ждёт\n следующего запуска"];
+  dB2 -> B1 [label=" да"];
+  B1 -> B2;
+  B2 -> dB3;
+  dB3 -> B1 [label=" нет, попыток < 3:\n причины → модели", constraint=false];
+  dB3 -> B2r [label=" нет, 3 попытки"];
+  B2r -> B4 [style=dashed, label=" редактор правит\n текст в таблице"];
+  dB3 -> B3 [label=" да"];
+  B3 -> B3a [style=dashed];
+  B3 -> B4;
+  B3a -> B4 [style=dashed];
+  B4 -> dB4;
+  dB4 -> B4x [label=" «отклонён»"];
+  dB4 -> B1 [label=" «на доработку»\n + замечание", constraint=false];
+  dB4 -> dB5 [label=" «одобрен»"];
+  dB5 -> B5n [label=" нет"];
+  B5n -> dB5 [style=dashed, label=" следующий\n запуск", constraint=false];
+  dB5 -> dB6 [label=" да"];
+  B6x [fillcolor="#C9D3D6", label=<«отбракован» — не публикуем,<BR/>причины редактору в Telegram>];
+  dB6 -> B6x [label=" нет"];
+  dB6 -> B6 [label=" да"];
+  B6 -> B7 -> dB7;
+  dB7 -> B8 [label=" да"];
+  dB7 -> B7e [label=" нет"];
+  B7e -> B7h;
+  B7h -> B8 [style=dashed, label=" пост есть"];
+  B8 -> B9 [label=" срок голосования\n истёк"];
+  B9 -> END;
+  {rank=same; T1; T2; S}
+  END -> STORE [style=invis]; STORE -> LEG [style=invis];
+  {rank=same; STORE; LEG}
+}
