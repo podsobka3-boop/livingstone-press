@@ -1,7 +1,7 @@
 name: "Публикатор (каждые 10 минут)"
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7,19,31,43,55 * * * *"
   workflow_dispatch:
 concurrency:
   group: pipeline
