@@ -41,6 +41,9 @@ def main():
             draft.send_preview(issue)
     elif cmd == "tick":
         publish.run()
+    elif cmd == "status":
+        for i in sheets.rows("issues"):
+            print(f"STATUS {i['id']} | {i['выход']} | {i['статус']} | img={i.get('иллюстрация','')} | {i.get('проверки','')[:80]}")
     elif cmd == "report":
         report.run()
     else:
