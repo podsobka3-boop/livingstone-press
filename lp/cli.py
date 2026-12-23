@@ -53,6 +53,12 @@ def main():
         for i in sheets.rows("issues"):
             if i.get("poll_message_id"):
                 print(f"POLL {i['id']} | вышел {i['опубликовано']} | закрыть {i['закрыть_опрос']}")
+        for i in sheets.rows("issues"):
+            if i["статус"].strip().lower() not in ("опубликован", "план", ""):
+                text = (i["заголовок"] + " // " + i["текст"]).replace("\n", " / ")
+                print(f"TEXT {i['id']} | опрос_часов={i.get('опрос_часов','')} | {text}")
+        for r in sheets.rows("summary"):
+            print(f"SUM {r['метрика']} | {r['значение']} | {r['обновлено']}")
         for v in sheets.rows("votes"):
             print(f"VOTE {v['выпуск']} | {v['вариант']} | {v['голосов']} | {v['доля']} | верный={v['верный']} | всего {v['всего']} | {v['закрыто']}")
         for r in sheets.rows("journal"):
