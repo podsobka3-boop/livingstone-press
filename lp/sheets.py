@@ -31,6 +31,27 @@ HEADERS = {
 }
 
 _book = None
+_ws_cache: dict = {}
+_header_cache: dict = {}
+
+
+def _retry(fn, *args, codes=(429, 500, 502, 503), **kwargs):
+    """Лимит Google — 60 чтений и 60 записей в минуту. При отказе ждём и повторяем."""
+    for wait in (5, 15, 30, 45, None):
+        try:
+            return fn(*args, **kwargs)
+        except gspread.exceptions.APIError as exc:
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            if wait is None or code not in codes:
+                raise
+            print(f"[sheets] Google ответил {code}, повтор через {wait} с", flush=True)
+            time.sleep(wait)
+
+
+def _header(key: str) -> list[str]:
+    if key not in _header_cache:
+        _header_cache[key] = _retry(ws(key).row_values, 1)
+    return _header_cache[key]
 
 
 def book():
@@ -40,14 +61,17 @@ def book():
         creds = Credentials.from_service_account_info(
             info, scopes=["https://www.googleapis.com/auth/spreadsheets"]
         )
-        _book = gspread.authorize(creds).open_by_key(secret("SHEET_ID"))
+        _book = _retry(gspread.authorize(creds).open_by_key, secret("SHEET_ID"))
     return _book
 
 
 def ws(key: str):
+    if key in _ws_cache:
+        return _ws_cache[key]
     title = TABS[key]
     try:
-        return book().worksheet(title)
+        _ws_cache[key] = _retry(book().worksheet, title)
+        return _ws_cache[key]
     except gspread.WorksheetNotFound:
         sheet = book().add_worksheet(title=title, rows=500, cols=len(HEADERS[key]) + 2)
         sheet.update([HEADERS[key]], "A1")
@@ -57,6 +81,7 @@ def ws(key: str):
 
 def ensure_structure():
     """Создаёт листы и шапки, дописывает недостающие колонки."""
+    _header_cache.clear()
     for key, header in HEADERS.items():
         sheet = ws(key)
         current = sheet.row_values(1)
@@ -76,7 +101,7 @@ def ensure_structure():
 def rows(key: str) -> list[dict]:
     """Все строки листа как словари; в '_row' — номер строки в таблице."""
     sheet = ws(key)
-    values = sheet.get_all_values()
+    values = _retry(sheet.get_all_values)
     if not values:
         return []
     header = values[0]
@@ -94,30 +119,23 @@ def append(key: str, items: list[dict]):
     if not items:
         return
     sheet = ws(key)
-    header = sheet.row_values(1)
+    header = _header(key)
     data = [[_cell(item.get(h, "")) for h in header] for item in items]
-    sheet.append_rows(data, value_input_option="RAW")
+    # после 5xx неизвестно, записалась ли строка, поэтому повторяем только отказ по лимиту
+    _retry(sheet.append_rows, data, value_input_option="RAW", codes=(429,))
 
 
 def update(key: str, row_number: int, changes: dict):
     """Обновляет ячейки одной строки по названиям колонок."""
     sheet = ws(key)
-    header = sheet.row_values(1)
+    header = _header(key)
     cells = []
     for name, value in changes.items():
         if name not in header:
             continue
-        col = header.index(name) + 1
-        cells.append(gspread.Cell(row_number, col, _cell(value)))
+        cells.append(gspread.Cell(row_number, header.index(name) + 1, _cell(value)))
     if cells:
-        for attempt in range(3):
-            try:
-                sheet.update_cells(cells, value_input_option="RAW")
-                return
-            except gspread.exceptions.APIError:
-                if attempt == 2:
-                    raise
-                time.sleep(3)
+        _retry(sheet.update_cells, cells, value_input_option="RAW")
 
 
 def find(key: str, column: str, value: str) -> dict | None:

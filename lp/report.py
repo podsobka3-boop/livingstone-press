@@ -104,6 +104,6 @@ def run():
         ("Подписчиков в канале", subscribers, "Bot API getChatMemberCount"),
     ]
     sheet = sheets.ws("summary")
-    sheet.batch_clear(["A2:D100"])
+    sheets._retry(sheet.batch_clear, ["A2:D100"])
     sheets.append("summary", [{"метрика": m, "значение": v, "пояснение": p, "обновлено": t} for m, v, p in metrics])
     journal.log("Аналитика", "сводка", "обновлена", "ок", f"подписчиков: {subscribers}")
