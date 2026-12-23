@@ -41,6 +41,13 @@ def main():
             draft.send_preview(issue)
     elif cmd == "tick":
         publish.run()
+    elif cmd == "reset":  # вернуть выпуск в план: текст будет написан заново
+        issue = sheets.find("issues", "id", arg)
+        if not issue or issue.get("message_id"):
+            raise SystemExit(f"{arg}: нет такого выпуска или он уже опубликован")
+        sheets.ensure_structure()
+        sheets.update("issues", issue["_row"], {"статус": "план", "проверки": "", "напоминание": ""})
+        journal.log("Редактор", arg, "возвращён в план", "ок", sys.argv[3] if len(sys.argv) > 3 else "")
     elif cmd == "status":
         for i in sheets.rows("issues"):
             print(f"STATUS {i['id']} | {i['выход']} | {i['статус']} | img={i.get('иллюстрация','')} | {i.get('проверки','')[:80]}")

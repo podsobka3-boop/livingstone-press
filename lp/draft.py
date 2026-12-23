@@ -1,6 +1,6 @@
 """Черновик выпуска: языковая модель пишет текст и викторину по проверенным фактам,
 скрипт проверяет, при провале модель переписывает (до N попыток), затем превью уходит редактору."""
-from . import checks, cover, journal, llm, sheets, tg
+from . import checks, cover, journal, llm, report, sheets, tg
 from .config import SETTINGS, editorial_guide, find_image, illustration_style, normalize_status, now, parse_when, secret, series
 from .facts import approved_facts
 
@@ -124,7 +124,9 @@ def build_prompt(issue, s, issues_by_id):
                      f"Голоса читателей: {_votes_summary(votes)}")
         extra_allowed += " " + _votes_summary(votes) + " " + prev.get("пояснение", "")
     if rubric == "мастерская":
+        report.run()  # только свежие цифры
         stats = _stats_text()
+        issue["снимок_сводки"] = stats
         parts.append("Сводка конвейера и аудитории:\n" + stats)
         extra_allowed += " " + stats
     status, note = normalize_status(issue)
@@ -149,8 +151,9 @@ def generate(issue: dict, issues_by_id: dict | None = None):
     needs_facts = rubric in ("завязка", "случилось", "карта", "утка", "а_если_бы")
     if needs_facts and len(facts) < SETTINGS["limits"]["min_facts_for_draft"]:
         msg = f"в факт-листе {len(facts)} проверенных фактов, нужно хотя бы {SETTINGS['limits']['min_facts_for_draft']}"
-        sheets.update("issues", issue["_row"], {"проверки": msg})
-        journal.log(SERVICE, issue["id"], "подготовка черновика", "ждёт факты", msg)
+        if issue.get("проверки") != msg:
+            sheets.update("issues", issue["_row"], {"проверки": msg})
+            journal.log(SERVICE, issue["id"], "подготовка черновика", "ждёт факты", msg)
         return None
 
     status_now, note = normalize_status(issue)
@@ -191,6 +194,7 @@ def generate(issue: dict, issues_by_id: dict | None = None):
         "статус": status,
         "проверки": "пройдены" if not problems else "; ".join(problems),
         "попыток": attempts,
+        **({"снимок_сводки": issue["снимок_сводки"]} if issue.get("снимок_сводки") else {}),
     })
     journal.log(SERVICE, issue["id"], f"черновик, попытка {attempts}",
                 "на проверку редактору" if not problems else "отбракован, нужен редактор",

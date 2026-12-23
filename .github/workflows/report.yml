@@ -1,7 +1,5 @@
 name: "Сводка метрик"
 on:
-  schedule:
-    - cron: "13 */3 * * *"
   workflow_dispatch:
 concurrency:
   group: pipeline

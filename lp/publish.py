@@ -3,7 +3,7 @@
 напоминает редактору и разбирается с непонятными состояниями."""
 from datetime import timedelta
 
-from . import checks, cover, draft, journal, sheets, tg
+from . import checks, cover, draft, journal, report, sheets, tg
 from .config import SETTINGS, fmt_when, normalize_status, now, parse_when, series
 from .facts import approved_facts
 
@@ -41,7 +41,10 @@ def run():
 
         # 2. Черновик к сроку
         if status in ("план", "на доработку", ""):
-            if status != "на доработку" and when - t > timedelta(hours=sch["draft_ahead_hours"]):
+            ahead = sch["draft_ahead_hours"]
+            if issue["рубрика"] == "мастерская":
+                ahead = sch["workshop_ahead_hours"]  # в тексте живые цифры — пишем ближе к выходу
+            if status != "на доработку" and when - t > timedelta(hours=ahead):
                 continue
             dep = issue.get("зависит_от") or issue.get("решает")
             if dep and not _has_votes(dep, votes):
@@ -53,12 +56,15 @@ def run():
                 draft.generate(issue, by_id)
             except Exception as exc:
                 journal.log(SERVICE, issue["id"], "черновик", "сбой", str(exc))
-                tg.notify_editor(f"{issue['id']}: черновик не собрался — {exc}")
+                note = "черновик не собрался, пробую снова"
+                if issue.get("проверки") != note:  # одно сообщение, а не каждые 10 минут
+                    sheets.update("issues", issue["_row"], {"проверки": note})
+                    tg.notify_editor(f"{issue['id']}: черновик не собрался — {exc}. Повторю при следующей проверке.")
             continue
 
         # 3. Публикация одобренного
         if status == "одобрен" and when <= t:
-            publish(issue, s)
+            publish(issue, s, by_id)
             continue
 
         # 4. Напоминание: скоро выход, а одобрения нет
@@ -82,8 +88,10 @@ def run():
                     "если нет — верните статус «одобрен».")
                 journal.log(SERVICE, issue["id"], "зависшая публикация", "остановлено, нужен редактор")
 
+    report.refresh_if_old()
 
-def publish(issue, s):
+
+def publish(issue, s, by_id=None):
     issue = draft.attach_image(issue)
     if issue.get("message_id"):
         journal.log(SERVICE, issue["id"], "публикация", "пропуск", "message_id уже есть — второй раз не публикуем")
@@ -94,7 +102,9 @@ def publish(issue, s):
         s["episodes"].get(ep, {}).get("period", "") for ep in episodes) + " " + " ".join(
         f"{v['вариант']} {v['доля']} {v['всего']}" for v in sheets.rows("votes")
         if v["выпуск"] in (issue.get("зависит_от"), issue.get("решает"))
-    ) + " " + " ".join(f"{r['значение']}" for r in sheets.rows("summary"))
+    ) + " " + (by_id or {}).get(issue.get("решает"), {}).get("пояснение", "")
+    # цифры «Из мастерской» сверяем со сводкой, по которой писался текст: текущая уже успела измениться
+    extra += " " + issue.get("снимок_сводки", "")
     problems = checks.check(issue, facts, extra, now().year)
     if problems:
         sheets.update("issues", issue["_row"], {"статус": "отбракован", "проверки": "; ".join(problems)})

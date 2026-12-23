@@ -8,7 +8,7 @@ on:
       mode:
         description: "draft — написать заново, preview — прислать превью"
         type: choice
-        options: [draft, preview, status]
+        options: [draft, preview, status, reset]
         default: draft
       feedback:
         description: "Замечание редактора (необязательно)"
