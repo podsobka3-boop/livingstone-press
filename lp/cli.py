@@ -44,6 +44,20 @@ def main():
     elif cmd == "status":
         for i in sheets.rows("issues"):
             print(f"STATUS {i['id']} | {i['выход']} | {i['статус']} | img={i.get('иллюстрация','')} | {i.get('проверки','')[:80]}")
+        by = {}
+        for f in sheets.rows("facts"):
+            by.setdefault(f["эпизод"], {}).setdefault(f["статус"].strip().lower() or "пусто", 0)
+            by[f["эпизод"]][f["статус"].strip().lower() or "пусто"] += 1
+        for ep, st in sorted(by.items()):
+            print(f"FACTS {ep} | {st}")
+        for i in sheets.rows("issues"):
+            if i.get("poll_message_id"):
+                print(f"POLL {i['id']} | вышел {i['опубликовано']} | закрыть {i['закрыть_опрос']}")
+        for v in sheets.rows("votes"):
+            print(f"VOTE {v['выпуск']} | {v['вариант']} | {v['голосов']} | {v['доля']} | верный={v['верный']} | всего {v['всего']} | {v['закрыто']}")
+        for r in sheets.rows("journal"):
+            if r["результат"] in ("сбой", "ошибка", "стоп", "отбракован автоматически", "не прошла") or "напоминание" in r["событие"]:
+                print(f"LOG {r['время']} | {r['сервис']} | {r['объект']} | {r['событие']} | {r['результат']} | {r['детали'][:160]}")
     elif cmd == "report":
         report.run()
     else:
