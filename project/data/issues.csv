@@ -1,0 +1,113 @@
+﻿id,рубрика,эпизод,след_эпизод,зависит_от,решает,викторина,опрос_часов,выход,бриф,заголовок,текст,вопрос,варианты,верный,пояснение,иллюстрация,происхождение,подпись_источника,промт_иллюстрации,статус,проверки,попыток,комментарий_редактора,message_id,poll_message_id,ссылка,опубликовано,закрыть_опрос,напоминание,просмотры,реакции,репосты,снимок_сводки
+R01,запуск,SYSTEM,,,,нет,,2026-12-22 15:00,"Первый номер. Объяснить, как читать газету: каждая серия — реальная экспедиция, выпуск обрывается на решении, читатель голосует в викторине и сразу видит, как было на самом деле; по выбору большинства выходит «А если бы…» (вымысел, синяя полоса), затем «А случилось вот что» (факт, сепия). Первая серия — «Гонка к полюсу». Честно сказать, что делает машина: ищет источники, пишет черновики; редактор проверяет факты и одобряет каждый выпуск; иллюстрации делает нейросеть.",Добро пожаловать в Livingstone press,"Livingstone press рассказывает о настоящих экспедициях выпуск за выпуском, будто они идут прямо сейчас. Одна серия — одна экспедиция.
+
+Каждый выпуск обрывается там, где путешественникам нужно решать. Дальше слово за вами: в викторине вы выбираете, как поступить. Ответ и то, как было на самом деле, вы видите сразу.
+
+По выбору большинства выходит «А если бы…» — вымысел под синей полосой, с пометкой «Это вымысел» в первой строке. За ним следует «А случилось вот что» — факт, на сепии.
+
+Устройство газеты не секрет. Машина ищет источники и пишет черновики. Редактор проверяет факты и одобряет каждый выпуск. Иллюстрации рисует нейросеть.
+
+Первая серия — «Гонка к полюсу»: Амундсен против Скотта. Ждите следующий выпуск.",,,,,R01_Cover.jpg,нейросеть,,,опубликован,пройдены,2,,2,,https://t.me/livingstone_press/2,2026-12-22 18:13,,,42,3,,
+R02,завязка,E1,,,,да,16,2026-12-22 17:00,"Выпуск 1. Амундсен готовил «Фрам» к Северному полюсу, но в 1909 году Кук и Пири объявляют, что полюс взят. Довести до решения Амундсена.","Северный полюс занят, «Фрам» ждёт решения","📍 1909 год. «Фрам» готовят к плаванию в Арктику: Роальд Амундсен собирается к Северному полюсу.
+
+Приходят новости, не располагающие к спокойным сборам. Кук и Пири объявляют, что полюс взят. Газета не берётся судить, чьё заявление вернее, и лишь отмечает: Северный полюс, похоже, занят.
+
+📜 Скотт между тем готовит вторую экспедицию. По введению к его дневникам, в плане — Южный полюс, достигнутый долгим и трудным походом.
+
+🧭 Корабль снаряжён для Севера, команда ждёт слова начальника. Оставить прежнюю цель или сменить её — решать ему.","Вы — Амундсен. Северный полюс, похоже, взят. Что делаете?","Иду к Северному полюсу: наука важнее первенства
+Отменяю экспедицию и возвращаю деньги
+Молча меняю цель на Южный полюс и объявляю команде на Мадейре
+Вызываю Кука и Пири на спор через газеты",3,"Амундсен решил идти на юг ещё за год до этого и объявил команде 9 сентября в рейде Фуншала. По его книге, новость не вышла за пределы Мадейры.",R02_dz2.jpg,нейросеть,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: The polar ship Fram moored at a Norwegian quay in autumn, seen from a distance. Sailors loading crates and barrels along the gangway, their backs to the viewer. A lone man in a heavy coat stands on the quay reading a newspaper. Low grey sky, pale light on the water, tall masts and coiled rigging, lanterns, stacked sledges and sacks of provisions. Engraving style, no text.",опубликован,пройдены,3,"В функциональных целях: чтоб знакомый читатель быстро выцеплял информацию, а незнакомого чтоб не отпугивало полотно текста. Не переусердствовать, текст оставить"" | Добавить эмодзи в текст. В функциональных целях: чтоб знакомый читатель быстро выцеплял информацию, а незнакомого чтоб не отпугивало полотно текста. Не переусердствовать, текст оставить",3,4,https://t.me/livingstone_press/3,2026-12-22 18:13,2026-12-23 10:13,,48,6,,
+R03,утка,HOAX,,,,да,,2026-12-22 20:00,"Перебивка «Правда или утка»: газетная мистификация о зверях, сбежавших из зоопарка. Викторина «Что из этого правда?».",Звери вырвались на волю в Центральном парке,"📍 Нью-Йорк, ноябрь 1874 года. New York Herald печатает подробный рассказ: звери сбежали из зоопарка в Центральном парке. Среди горожан есть жертвы.
+
+Газета сообщает об этом ровным тоном, как о городском происшествии. Подробностей много, и каждая подана как установленная.
+
+Опасность не в далёких джунглях, а в самом городе. Слова в первых строках тревожные, но выбраны без крика. Рассказ длинный, набран плотно, и номер переходит из рук в руки.
+
+🧭 Вы — один из читателей. Номер перед вами, рассказ тоже. Что из него правда, выяснится после вашего ответа.",Вы — читатель Herald за утренним кофе. Рассказ о сбежавших зверях прочитан. Что из этого правда?,"Звери ушли из клеток, и в городе есть жертвы
+Сбежал один зверь, остальное газета приукрасила
+Весь рассказ выдуман, признание — в последнем абзаце
+Рассказ верен, а Herald извинился на следующий день",3,"Это утка: признание стояло в последнем абзаце, дочитали не все. Идея редактора Томаса Коннери, признался в 1893-м. Times назвала выходку бессердечной.",R03.jpeg,нейросеть,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Engraving-style scene of New York, November 1874: a crowded street at dawn, men in top hats and long coats stand in a cluster reading a newspaper, seen from behind. In the distance, bare trees of a park and a wrought-iron fence under pale grey light. Gas lamps still lit, a horse-drawn omnibus passes. No text.",опубликован,пройдены,3,"В функциональных целях: чтоб знакомый читатель быстро выцеплял информацию, а незнакомого чтоб не отпугивало полотно текста. Не переусердствовать, текст оставить"" | Добавить эмодзи в текст. В функциональных целях: чтоб знакомый читатель быстро выцеплял информацию, а незнакомого чтоб не отпугивало полотно текста. Не переусердствовать, текст оставить",6,7,https://t.me/livingstone_press/6,2026-12-22 23:52,2026-12-23 23:52,,36,3,,
+R04,а_если_бы,E1,,R02,,нет,,2026-12-23 11:00,"Как пошла бы история, если бы Амундсен поступил так, как выбрало большинство.",«Фрам» держит курс на север,"⚠ Это вымысел
+
+На рейде Фуншала Амундсен объявляет команде прежний план: «Фрам» идёт в Арктику, наука важнее первенства. Газеты Фуншала пишут про Южный полюс, но в этой ветке молва остаётся уткой.
+
+Судно уходит от Мадейры на север. Связь с миром только через порты: о Куке и Пири экспедиция узнаёт из старых газет. Люди заняты льдом, промерами и наблюдениями. Рекорд здесь не цель, а возможный побочный итог.
+
+Скотт в этой ветке идёт к Южному полюсу без соперника.
+
+А теперь факт: 9 сентября Амундсен объявил команде в рейде Фуншала, что «Фрам» идёт на юг. Решение он принял год назад.",,,,,R04.jpg,нейросеть,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Engraving-style scene: the polar ship Fram, a three-masted wooden schooner with a steam funnel, stands among broken Arctic pack ice in summer. Small figures with dog sledges and instruments work on the ice far from the viewer, seen from behind. Low pale sun, long shadows, hazy horizon, ropes and rigging in the foreground. No text.",опубликован,пройдены,1,,8,,https://t.me/livingstone_press/8,2026-12-23 21:08,,,19,0,,
+R05,случилось,E1,E2,,R02,да,12,2026-12-23 14:00,А случилось вот что: как Амундсен на самом деле повернул на юг и как об этом узнал Скотт. Затем новая развилка: на чём идти к полюсу.,"Фрам повернул на юг, Скотт выбирает тягло","📍 Рейд Фуншала, 9 сентября. Амундсен объявляет всей команде о решении, принятом год назад: идти на юг. Газеты Фуншала связали экспедицию с Южным полюсом; по словам Амундсена, эта утка оказалась правдой.
+
+🗳 Читатели думали иначе: 47% выбрали Северный полюс. Как было на самом деле, выбрали 18%. Новость, пишет Амундсен, не вышла за пределы Мадейры, и это было удачей.
+
+🗺 Его старт — в 350 географических милях от зимовья Скотта в проливе Мак-Мердо. Скотт, по словам Амундсена, объявил, что пойдёт маршрутом Шеклтона.
+
+🧭 Амундсен ставит на гренландских собак. Скотт, как слышал Амундсен, считает пони лучше собак на Барьере; у Шеклтона был ещё и мотор. Вы — Скотт. На ком или на чём пойдёте к полюсу?","Вы — Скотт. Амундсен ставит на собак, у Шеклтона были пони и мотор. На ком или на чём пойдёте к полюсу?","Только на собаках: упряжки лучше всего пройдут Барьер
+Только на моторах: машина не устаёт и не пугается
+Беру пони, собак и моторы, но главная ставка — на пони
+Только на своих силах, без животных и машин",3,"Скотт взял пони, собак и моторы. По словам Амундсена, на Барьере он считал пони лучше собак. Моторы подвели, а на леднике Бирдмора пони пристрелили.",R05.jpg,нейросеть,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Engraving-style scene: the Norwegian expedition ship Fram at anchor in the roads of Funchal, Madeira, late afternoon in September. On the deck, a bearded captain in a heavy coat addresses a group of sailors seen from behind. Rigging, coiled ropes and a hanging lantern in the foreground, whitewashed town and green hills in the hazy distance, soft low sunlight, calm sea. No text.",опубликован,пройдены,1,,9,10,https://t.me/livingstone_press/9,2026-12-23 21:08,2026-12-24 09:08,,19,0,,
+R06,карта,E2,,,,нет,,2026-12-23 19:00,"Карта «Две базы»: Фрамхейм Амундсена и мыс Эванс Скотта, расстояния до полюса. Короткий текст-пояснение к карте.",Две базы на одной карте,"🗺 На схеме две базы: Фрамхейм Амундсена и мыс Эванс Скотта. От каждой проведена линия к полюсу, расстояния подписаны рядом. Но решает не только длина пути, а то, чем по нему идти.
+
+📜 По словам Амундсена, Шеклтон полагался главным образом на пони и считал Ледяной барьер лучшим местом для них. Сам Амундсен пришёл к обратному мнению и договорился о поставке 100 гренландских собак.
+
+Скотт, как слышал Амундсен, тоже предпочёл пони. Кроме них у него моторы: в оглавлении дневников упомянуты потеря одного мотора на зимовке, а на переходе по Барьеру поломка одного и отказ другого.
+
+Маршрут схематичный. Карта — схема по Natural Earth.",,,,,R06_map.jpg,карта,,,опубликован,пройдены,1,,11,,https://t.me/livingstone_press/11,2026-12-23 21:09,,2026-12-23 17:18,21,0,,
+R07,а_если_бы,E2,,R05,,нет,,2026-12-24 11:00,"Как пошла бы гонка, если бы Скотт выбрал транспорт, за который проголосовало большинство.",Скотт идёт к полюсу только на собаках,"⚠ Это вымысел
+
+Скотт решает идти к полюсу только на собаках. Пони остаются на берегу, моторные сани — в списках снаряжения.
+
+Зимовка в этой ветке тише: нет споров о корме для пони и о том, заведётся ли мотор на морозе. Зато много работы с упряжками. Послушание собак, о котором пишет Амундсен в своей книге, приходится выстраивать заново.
+
+Связи с Лондоном нет, как и в эпоху: новости доходят только с судами. Теперь оба лагеря ставят на упряжки, и сравнить их можно будет лишь на снегу.
+
+А теперь факт: Скотт взял и пони, и собак, и моторы. По его дневнику, пони выбились из сил на склоне ледника Бирдмора и были пристрелены, а по оглавлению книги моторы терялись и ломались.",,,,,,,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Seen from behind, a few men in heavy wool and fur clothing harness teams of sled dogs on a wide snow plain beside a wooden winter hut. A motor sledge stands under a tarpaulin at the side, unused. Polar spring, pale low sun, long blue shadows, ship masts faint on the distant horizon. Engraving style, no text.",на проверке,пройдены,1,,,,,,,2026-12-24 09:26,,,,
+R08,случилось,E2,E3,,R05,да,5,2026-12-24 14:00,А случилось вот что: на чём на самом деле шли Скотт и Амундсен. Новая развилка: у ледника Бирдмора — отправить собак назад?,Пони выбились из сил у Бирдмора,"📍 Антарктида, 1910–1911. Скотт взял пони, собак и моторы, но главная ставка — на пони. Моторы подводят: оглавление его книги упоминает поломку одного мотора и отказ второго.
+
+🗳 Читатели выбрали «Только на собаках» — три голоса из трёх.
+
+📜 Запись от 10 декабря: на склоне ледника Бирдмора пони выбились из сил и пристрелены на стоянке. Собаки несли 600 фунтов груза партии помимо склада в 200 фунтов. Запись от 11 декабря: снег глубок, нога проваливается до колен.
+
+🧭 Партия стоит на леднике, пони больше нет. Что делать с собаками? Вы — Скотт.","Вы — Скотт. Ледник Бирдмора, пони пристрелены, снег глубокий. Что делаете с собаками?","Тащу собак дальше, на плато, вместе с партией
+Отправляю собак назад, груз перекладываю на людские нарты
+Остаюсь лагерем, пока снег не уплотнится
+Посылаю собак вперёд, а люди идут следом налегке",2,11 декабря Скотт снял грузы с нарт собак и переложил на нарты людей. Мирс и Деметри с собаками поднялись выше Нижнего склада и в тот же день вернулись.,,,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Early summer in Antarctica, 1911. A small British party in heavy woollen clothing and furs stands far off on a snowy glacier slope, seen from behind. Loaded sledges and a few resting dogs lie in deep snow. Low pale sun, long shadows, jagged mountains in the haze, a dark tent and ski poles in the foreground. Engraving style, no text.",на проверке,пройдены,1,,,,,,,2026-12-24 12:07,,,,
+R09,мастерская,SYSTEM,,,,нет,,2026-12-24 17:00,"«Из мастерской»: как делается газета — источники, факт-лист, черновик нейросети, проверки, редактор, публикация. Что выбирали читатели за первые дни.",Из мастерской: как делается газета,"Газета делается по конвейеру. Сначала источники, из них составляется факт-лист: даты, цифры и имена берутся только оттуда. По нему нейросеть пишет черновик и рисует гравюру. Мы говорим об этом прямо.
+
+Дальше черновик проходит проверки, и последнее слово за редактором. Из 59 фактов-кандидатов редактор проверил все 59. Спорных и отклонённых среди них нет. Один черновик отбракован автоматически, два выпуска отправлены на доработку, отклонённых нет.
+
+Опубликовано 6 выпусков, ещё 5 в работе. Вышло 3 викторины, голосование в каждой завершено.
+
+🗳 Читатели отдали 36 голосов при 176 просмотрах выпусков. В среднем голосует 33% от числа просмотревших. Подписчиков в канале 40. Голосуйте: по выбору большинства выходит рубрика «А если бы…».",,,,,R09.jpg,нейросеть,,"19th-century wood engraving as printed in illustrated newspapers of 1870–1912 (The Illustrated London News, Harper's Weekly). Monochrome warm sepia ink on aged cream paper, crisp black linework, dense cross-hatching and parallel-line shading, engraved sky made of fine horizontal lines. Wide horizontal composition, aspect ratio 3:2: clear foreground subject, mid-ground action, atmospheric background. Historically accurate clothing, equipment, ships, sledges and animals for the exact year and place. People shown at a distance or from behind, no recognizable portrait faces of real persons. Respectful, non-caricatured depiction of all peoples. No gore. No text, letters, captions, signatures, borders, frames or watermarks. Not a photograph, no modern objects, no color other than sepia.
+
+SCENE: Engraving of a small newspaper editorial office in the 1870s, late evening. An editor in shirtsleeves, seen from behind, reads long paper proofs at a cluttered desk under an oil lamp. Two compositors work at type cases in the background. Stacks of paper, an inkwell, a pen and a printing press are visible. Warm lamplight, deep shadows, no text.",на проверке,пройдены,2,,,,,,,,,,,"- Выпусков опубликовано: 6
+- Выпусков в работе: 5
+- Черновиков отбраковано автоматически: 1
+- Выпусков отклонено редактором: 0
+- Отправлено на доработку редактором: 2
+- Фактов-кандидатов всего: 59
+- Фактов проверено редактором: 59
+- Фактов спорных: 0
+- Фактов отклонено редактором: 0
+- Фактов отбраковано автоматически: 0
+- Викторин вышло: 3
+- Викторин, где голосование уже завершено: 3
+- Голосов читателей всего: 36
+- Просмотров выпусков: 176
+- Средняя доля проголосовавших от просмотров: 33%
+- Подписчиков в канале: 40"
+R10,а_если_бы,E3,,R08,,нет,,2026-12-24 21:00,"Как пошла бы гонка, если бы Скотт поступил с собаками так, как выбрало большинство.",,,,,,,,,,,план,,0,,,,,,,,,,,
+R11,случилось,E3,E4,,R08,да,48,2026-12-25 10:00,"А случилось вот что: собаки Мирса повернули назад, Амундсен 14 декабря уже на полюсе. Новая развилка: четверо или пятеро на последний рывок.",,,,,,,,,,,план,,0,,,,,,,,,,,
