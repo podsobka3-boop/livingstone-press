@@ -1,0 +1,32 @@
+name: "Снимок таблицы в репозиторий"
+on:
+  workflow_dispatch:
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m lp.cli report && python -m lp.cli export
+      - name: Сохранить снимок
+        run: |
+          git config user.name "livingstone-press-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add project/data
+          git diff --cached --quiet || git commit -m "Снимок таблицы: project/data"
+          git pull --rebase -q && git push

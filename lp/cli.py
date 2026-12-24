@@ -8,7 +8,7 @@ from . import corpus, draft, facts, journal, publish, report, setup, sheets
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
-        print("Команды: setup | corpus | facts <эпизод> | draft <выпуск> | preview <выпуск> | tick | report")
+        print("Команды: setup | corpus | facts <эпизод> | draft <выпуск> | preview <выпуск> | tick | report | export")
         sys.exit(1)
     cmd, arg = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
     if cmd in ("tick", "report") and not (os.environ.get("SHEET_ID") and os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")):
@@ -48,6 +48,17 @@ def main():
         sheets.ensure_structure()
         sheets.update("issues", issue["_row"], {"статус": "план", "проверки": "", "напоминание": ""})
         journal.log("Редактор", arg, "возвращён в план", "ок", sys.argv[3] if len(sys.argv) > 3 else "")
+    elif cmd == "export":  # снимок таблицы в репозиторий: project/data/*.csv
+        import csv
+        from .config import ROOT
+        out = ROOT / "project" / "data"
+        out.mkdir(parents=True, exist_ok=True)
+        for key, header in sheets.HEADERS.items():
+            with open(out / f"{key}.csv", "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=header, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(sheets.rows(key))
+        journal.log("Экспорт", "project/data", "снимок таблицы", "ок")
     elif cmd == "status":
         for i in sheets.rows("issues"):
             print(f"STATUS {i['id']} | {i['выход']} | {i['статус']} | img={i.get('иллюстрация','')} | {i.get('проверки','')[:80]}")
