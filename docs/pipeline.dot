@@ -6,7 +6,7 @@ digraph P {
 
   /* ---------- triggers & sources ---------- */
   T1 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 1 · действие человека</B><BR/>редактор запускает подготовку серии<BR/>(кнопка в GitHub Actions, раз в серию)>];
-  T2 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 2 · расписание</B><BR/>публикатор каждые ~12 минут<BR/>(GitHub Actions cron)>];
+  T2 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 2 · расписание</B><BR/>запуск GitHub Actions до 5,5 ч,<BR/>проверка выпусков каждые 10 минут>];
   T3 [shape=box, style="filled", fillcolor="#2A2018", fontcolor="#F1E8D3", label=<<B>ТРИГГЕР 3 · событие</B><BR/>викторина закрылась,<BR/>голоса записаны>];
   S  [shape=cylinder, fillcolor="#EFE3C4", style="filled", label=<<B>ИСТОЧНИКИ</B><BR/>Project Gutenberg: «The South Pole» Амундсена,<BR/>дневники Скотта (уровень A)<BR/>Chronicling America: газеты США 1910–1912 (A)<BR/>вручную: Museum of Hoaxes (B)<BR/><I>Нужно: текст, страница/глава, дата, лицензия</I>>];
 
