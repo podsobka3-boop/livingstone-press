@@ -137,5 +137,6 @@ def extract(episode_id: str, series_id: str | None = None):
 
 def approved_facts(episode_ids) -> list[dict]:
     ids = set(episode_ids)
+    picked = {fid for ep in ids for fid in series()["episodes"].get(ep, {}).get("facts_from", [])}
     return [r for r in sheets.rows("facts")
-            if r["эпизод"] in ids and r["статус"].strip().lower() in ("проверен", "спорный")]
+            if (r["эпизод"] in ids or r["id"] in picked) and r["статус"].strip().lower() in ("проверен", "спорный")]

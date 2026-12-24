@@ -59,6 +59,28 @@ def main():
                 w.writeheader()
                 w.writerows(sheets.rows(key))
         journal.log("Экспорт", "project/data", "снимок таблицы", "ок")
+    elif cmd == "replace":  # заменить невышедший выпуск новым описанием из настроек серии и сразу написать черновик
+        from .config import series
+        issue = sheets.find("issues", "id", arg)
+        it = next((x for x in series()["issues"] if x["id"] == arg), None)
+        if not issue or not it or issue.get("message_id"):
+            raise SystemExit(f"{arg}: выпуска нет или он уже опубликован")
+        new = {
+            "рубрика": it["rubric"], "эпизод": it["episode"], "след_эпизод": it.get("next_episode", ""),
+            "зависит_от": it.get("depends_on", ""), "решает": it.get("resolves", ""),
+            "викторина": "да" if it.get("quiz") else "нет", "опрос_часов": it.get("poll_hours", ""),
+            "выход": it["when"], "бриф": " ".join(it["brief"].split()), "статус": "в работе",
+            **{k: "" for k in ("заголовок", "текст", "вопрос", "варианты", "верный", "пояснение", "иллюстрация",
+                               "происхождение", "подпись_источника", "промт_иллюстрации", "проверки",
+                               "комментарий_редактора", "напоминание", "снимок_сводки")},
+        }
+        sheets.update("issues", issue["_row"], new)
+        journal.log("Редактор", arg, "выпуск заменён", "ок", it["rubric"])
+        try:
+            draft.generate({**issue, **{k: str(v) for k, v in new.items()}})
+        except Exception:
+            sheets.update("issues", issue["_row"], {"статус": "план"})
+            raise
     elif cmd == "status":
         for i in sheets.rows("issues"):
             print(f"STATUS {i['id']} | {i['выход']} | {i['статус']} | img={i.get('иллюстрация','')} | {i.get('проверки','')[:80]}")
