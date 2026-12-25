@@ -13,14 +13,6 @@ def im(k, title, body, foot=""):
 chip = {"man":'<span class="c man">человек</span>',"scr":'<span class="c scr">скрипт</span>',"ai":'<span class="c ai">ИИ</span>'}
 leg = " ".join(chip.values())+" &nbsp; ромб — развилка"
 
-IM["00_cover"] = f'''<div class="im" style="height:653px;padding:0;background:var(--ink)"><div style="position:absolute;inset:14px;background:var(--paper);border:2px solid var(--ink)"></div>
-<div style="position:absolute;left:44px;top:42px;width:610px;height:569px;border:2px solid var(--ink);background:url({U("images/R04.jpg")}) 42% 60%/cover"></div>
-<div style="position:absolute;left:684px;top:38px;width:516px;height:577px;text-align:center;display:flex;flex-direction:column">
-<div style="font-family:UF;font-size:65px;line-height:1.05;white-space:nowrap">Livingstone Press</div>
-<div style="border-top:3px double var(--ink);border-bottom:1.5px solid var(--ink);padding:7px 0;margin-top:10px;font-size:20px;display:flex;justify-content:space-between"><span>№ 1. Гонка к полюсу</span><span>Декабрь 2026</span></div>
-<div style="flex:1;display:flex;align-items:center"><div style="font-size:55px;font-weight:700;line-height:1.08">Черновики пишет машина. Историю решает читатель</div></div>
-<div style="border:2px solid var(--ink);padding:13px;font-size:22px;line-height:1.3">ИИ-медиа о великих экспедициях</div></div></div>'''
-
 def node(t, s, col, x, y, w=300, h=130): return f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;border:2px solid var(--ink);border-top:10px solid {col};background:#f3ebd8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><b style="font-size:30px;line-height:1.1">{t}</b><i style="font-size:20px;color:var(--faded);margin-top:6px">{s}</i></div>'
 im("01_cycle","Цикл серии",f'''<div style="position:relative;width:1000px;height:480px;margin:0 auto"><svg width="1000" height="480" style="position:absolute"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a2018"/></marker></defs><g fill="none" stroke="#2a2018" stroke-width="2.5" marker-end="url(#m)"><path d="M340 85H655"/><path d="M810 155V318"/><path d="M660 385H345"/><path d="M190 320V157"/></g></svg>
 {node("Завязка","герой перед решением","var(--ink)",40,20)}{node("Викторина","что бы сделали вы?","var(--red)",660,20)}{node("А если бы…","вымысел по выбору читателей","var(--blue)",660,320)}{node("А случилось вот что","факт и новая развилка","var(--ink)",40,320)}</div>''')
@@ -111,6 +103,8 @@ if __name__=="__main__":
     OUT.mkdir(exist_ok=True)
     import shutil
     shutil.copy(ROOT/"images/R06_map.jpg",OUT/"map.jpg"); shutil.copy(ROOT/"images/R10.jpg",OUT/"engraving.jpg")
+    # обложка — цельная гравюра без текста
+    import subprocess; subprocess.run(["convert",str(ROOT/"images/R04.jpg"),"-filter","Lanczos","-resize","1920x1010^","-gravity","center","-extent","1920x1010","-unsharp","0x0.8+0.5+0.01","-quality","93",str(OUT/"00_cover.jpg")],check=True)
     with sync_playwright() as p:
         br=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--allow-file-access-from-files"]); pg=br.new_page(viewport={"width":1242,"height":800},device_scale_factor=1920/1242)
         for k,h in IM.items():
